@@ -1,0 +1,180 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String @id @default(uuid()) @db.Uuid
+  email        String @unique
+  passwordHash String
+  fullName     String
+
+  memberships Membership[]
+  customer    Customer[]
+}
+
+model Tenant {
+  id       String @id @default(uuid()) @db.Uuid
+  name     String
+  slug     String @unique
+  timezone String @default("Asia/Colombo")
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  memberships Membership[]
+  resources   Resource[]
+  services    Service[]
+  customers   Customer[]
+  boookings   Booking[]
+}
+
+model Membership {
+  id        String         @id @default(uuid()) @db.Uuid
+  role      MembershipRole @default(STAFF)
+  createdAt DateTime       @default(now()) @db.Timestamptz(3)
+
+  userId   String @db.Uuid
+  user     User   @relation(fields: [userId], references: [id])
+  tenantId String @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([userId, tenantId])
+}
+
+model Resource {
+  id       String       @id @default(uuid()) @db.Uuid
+  name     String
+  kind     ResourceKind
+  isActive Boolean      @default(true)
+
+  tenantId        String            @db.Uuid
+  tenant          Tenant            @relation(fields: [tenantId], references: [id])
+  serviceResource ServiceResource[]
+  workingHours    WorkingHours[]
+  timeOff         TimeOff[]
+  bookings        Booking[]
+
+  @@unique([tenantId, id])
+}
+
+model Service {
+  id          String @id @default(uuid()) @db.Uuid
+  name        String
+  durationMin Int
+  slotStepMin Int
+  bufferMin   Int    @default(0)
+  priceCents  Int
+
+  tenantId        String            @db.Uuid
+  tenant          Tenant            @relation(fields: [tenantId], references: [id])
+  serviceResource ServiceResource[]
+  bookings        Booking[]
+
+  @@unique([tenantId, id])
+}
+
+model ServiceResource {
+  serviceId  String @db.Uuid
+  resourceId String @db.Uuid
+  tenantId   String @db.Uuid
+
+  services  Service  @relation(fields: [tenantId, serviceId], references: [tenantId, id])
+  resources Resource @relation(fields: [tenantId, resourceId], references: [tenantId, id])
+
+  @@id([tenantId, serviceId, resourceId])
+}
+
+model WorkingHours {
+  id        String   @id @default(uuid()) @db.Uuid
+  weekday   Int
+  startTime DateTime @db.Time(0)
+  endTime   DateTime @db.Time(0)
+
+  resourceId String   @db.Uuid
+  resource   Resource @relation(fields: [resourceId], references: [id])
+
+  @@index([resourceId, weekday])
+}
+
+model TimeOff {
+  id       String   @id @default(uuid()) @db.Uuid
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt   DateTime @db.Timestamptz(3)
+  reason   String?
+
+  resourceId String   @db.Uuid
+  resource   Resource @relation(fields: [resourceId], references: [id])
+
+  @@index([resourceId, startsAt])
+}
+
+model Customer {
+  id    String  @id @default(uuid()) @db.Uuid
+  name  String
+  email String?
+  phone String?
+
+  tenantId String    @db.Uuid
+  tenant   Tenant    @relation(fields: [tenantId], references: [id])
+  userId   String?   @db.Uuid
+  user     User?     @relation(fields: [userId], references: [id])
+  bookings Booking[]
+
+  @@unique([tenantId, email])
+  @@unique([tenantId, phone])
+  @@unique([tenantId, userId])
+  @@unique([tenantId, id])
+}
+
+model Booking {
+  id             String        @id @default(uuid()) @db.Uuid
+  startsAt       DateTime      @db.Timestamptz(3)
+  endsAt         DateTime      @db.Timestamptz(3)
+  status         BookingStatus @default(PENDING)
+  expiresAt      DateTime?     @db.Timestamptz(3)
+  idempotencyKey String
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+
+  tenantId   String   @db.Uuid
+  tenant     Tenant   @relation(fields: [tenantId], references: [id])
+  resourceId String   @db.Uuid
+  resource   Resource @relation(fields: [tenantId, resourceId], references: [tenantId, id])
+  serviceId  String   @db.Uuid
+  service    Service  @relation(fields: [tenantId, serviceId], references: [tenantId, id])
+  customerId String   @db.Uuid
+  customer   Customer @relation(fields: [tenantId, customerId], references: [tenantId, id])
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, resourceId, startsAt])
+  @@index([tenantId, customerId, startsAt])
+}
+
+enum ResourceKind {
+  STAFF
+  COURT
+  ROOM
+  OTHER
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum MembershipRole {
+  OWNER
+  ADMIN
+  STAFF
+}
