@@ -6,6 +6,7 @@ export function notFoundHandler(
 ) {
     res.status(404).json({
         success: false,
+        status: 404,
         message: `Route ${req.originalUrl} was not found.`
     })
 }
