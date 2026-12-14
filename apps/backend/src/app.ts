@@ -1,17 +1,31 @@
 import express from "express";
 import cors from "cors";
+import { notFoundHandler } from "./middleware/not-found.middleware.js";
+import { errorHandler } from "./middleware/error.middleware.js";
+import authRouter from './modules/auth/auth.routes.js';
+
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.get('/health', (req, res)=>{
+app.get('/health', (req, res) => {
     res.status(200).json({
         status: "OK",
         message: "SlotWise API is running"
     });
 });
+
+app.get('/test', (req, res) => {
+    res.send('This is a test route')
+});
+
+app.use("/api/auth", authRouter);
+
+app.use(notFoundHandler)
+
+app.use(errorHandler)
 
 export default app;
 
