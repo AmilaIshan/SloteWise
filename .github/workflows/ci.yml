@@ -28,7 +28,7 @@ jobs:
           cache-dependency-path: apps/backend/package-lock.json
       
       - name: Install dependencies
-        run: npm CI
+        run: npm ci
 
       - name: Build API
         run: npm run build
