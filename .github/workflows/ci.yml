@@ -28,7 +28,10 @@ jobs:
           cache-dependency-path: apps/backend/package-lock.json
       
       - name: Install dependencies
-        run: npm CI
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
 
       - name: Build API
         run: npm run build
