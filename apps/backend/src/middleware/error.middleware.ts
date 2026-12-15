@@ -9,9 +9,7 @@ export function errorHandler(
     next: NextFunction
 ) {
 
-    console.log("Error constructor:", err.constructor.name);
-    console.log("Is ZodError:", err instanceof z.ZodError);
-    console.log("Error:", err);
+
 
     if (err instanceof AppError) {
         return res.status(err.statusCode).json({
@@ -29,10 +27,6 @@ export function errorHandler(
     }
 
     console.error(err);
-
-    console.log("Error constructor:", err.constructor.name);
-    console.log("Is ZodError:", err instanceof z.ZodError);
-    console.log("Error:", err);
 
     return res.status(500).json({
         success: false,
