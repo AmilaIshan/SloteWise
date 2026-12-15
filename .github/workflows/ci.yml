@@ -34,6 +34,7 @@ jobs:
         run: npx prisma generate
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          JWT_SECRET: "RVmSJaTQvmWoVrpeYJIgtk6lG1wFD1tFJiwnFCgxSSaGvlQVa/604qXMAdWWqfKFwmfCRNhrPYqLg2sMtTN3wA=="
 
       - name: Build API
         run: npm run build
