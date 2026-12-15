@@ -32,6 +32,8 @@ jobs:
         
       - name: Generate Prisma client
         run: npx prisma generate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       - name: Build API
         run: npm run build
