@@ -40,8 +40,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
-      - name: Build API
-        run: npm run build
+      
 
       - name: Check environment variables
         run: |
@@ -54,6 +53,9 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Build API
+        run: npm run build
 
   web:
     name: Build Next.js
