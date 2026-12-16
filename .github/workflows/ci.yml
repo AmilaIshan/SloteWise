@@ -12,6 +12,10 @@ jobs:
     name: Build and Test api
     runs-on: ubuntu-latest
 
+    env:
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
     defaults:
       run:
         working-directory: apps/backend
@@ -34,7 +38,7 @@ jobs:
         run: npx prisma generate
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          JWT_SECRET: "RVmSJaTQvmWoVrpeYJIgtk6lG1wFD1tFJiwnFCgxSSaGvlQVa/604qXMAdWWqfKFwmfCRNhrPYqLg2sMtTN3wA=="
+          JWT_SECRET: ${{ secrets.DATABASE_URL }}
 
       - name: Build API
         run: npm run build
