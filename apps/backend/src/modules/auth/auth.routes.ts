@@ -1,29 +1,26 @@
 import { Router } from 'express';
 import { validateSchema } from '../../middleware/validate.middleware.js';
 import { registerSchema, loginSchema } from './auth.schema.js';
-
+import { asyncHandler } from '../../utils/async-handler.js';
+import { registerController, loginController, getCurrentUser, logoutController } from './auth.controller.js';
+import { protect } from '../../middleware/auth.middleware.js';
 const router = Router();
 
 router.post('/register',
     validateSchema(registerSchema),
-    (req, res) => {
-        res.status(201).json({
-            success: true,
-            message: "Validation sucessful",
-            data: req.body
-        })
-    }
+    asyncHandler(registerController)
 );
 
 router.post('/login',
     validateSchema(loginSchema),
-    (req, res) => {
-        res.status(200).json({
-            success: true,
-            message: "Login successful",
-            data: req.body
-        })
-    }
+    asyncHandler(loginController)
 )
+
+router.get('/me',
+    asyncHandler(protect),
+    asyncHandler(getCurrentUser)
+)
+
+router.post('/logout', logoutController)
 
 export default router;

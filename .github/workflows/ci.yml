@@ -12,6 +12,10 @@ jobs:
     name: Build and Test api
     runs-on: ubuntu-latest
 
+    env:
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
     defaults:
       run:
         working-directory: apps/backend
@@ -34,12 +38,24 @@ jobs:
         run: npx prisma generate
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
-      - name: Build API
-        run: npm run build
+      
+
+      - name: Check environment variables
+        run: |
+          if [ -z "$JWT_SECRET" ]; then
+            echo "JWT_SECRET is missing"
+            exit 1
+          else
+            echo "JWT_SECRET is available"
+          fi
 
       - name: Run tests
         run: npm test
+
+      - name: Build API
+        run: npm run build
 
   web:
     name: Build Next.js

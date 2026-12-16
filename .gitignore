@@ -19,3 +19,8 @@ coverage/
 
 # OS files
 .DS_Store
+
+# AI coding assistance configuration
+apps/backend/.agents
+apps/backend/.claude
+apps/backend/.windsurf
