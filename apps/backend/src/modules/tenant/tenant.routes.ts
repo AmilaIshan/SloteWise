@@ -17,6 +17,7 @@ router.post('/create',
 router.get('/:tenantId/service',
     asyncHandler(protect),
     asyncHandler(requireTenantMembership),
+    requireTenantRole(["OWNER", "ADMIN"]),
 )
 
 export default router;

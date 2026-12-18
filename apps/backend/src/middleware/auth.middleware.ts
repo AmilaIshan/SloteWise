@@ -3,6 +3,7 @@ import { AppError } from '../utils/app-error.js';
 import { verifyToken } from '../utils/jwt.js';
 import prisma from '../libs/prisma.js';
 import z from 'zod';
+import { MembershipRole } from '../generated/prisma/enums.js';
 
 
 export async function protect(
@@ -88,4 +89,27 @@ export async function requireTenantMembership(
     req.member = isMember;
 
     next();
+}
+
+export function requireTenantRole(allowedRoles: MembershipRole[]) {
+    return function (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): void {
+        const membership = req.member;
+
+        if (!membership) {
+            throw new AppError("Tenant membership required", 403)
+        }
+
+        const role = membership.role;
+
+        if (!allowedRoles.includes(role)) {
+            throw new AppError("You do not have permission to perform this action", 403)
+        };
+
+        next();
+    }
+
 }
