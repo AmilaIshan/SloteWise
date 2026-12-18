@@ -34,7 +34,7 @@ model Tenant {
   resources   Resource[]
   services    Service[]
   customers   Customer[]
-  boookings   Booking[]
+  bookings    Booking[]
 }
 
 model Membership {
