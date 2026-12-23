@@ -6,6 +6,7 @@ import authRouter from './modules/auth/auth.routes.js';
 import cookieParser from "cookie-parser";
 import tenantRouter from "./modules/tenant/tenant.routes.js"
 import serviceRouter from "./modules/service/service.routes.js"
+import resourceRouter from './modules/resource/resource.routes.js'
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.get('/test', (req, res) => {
 app.use("/api/auth", authRouter);
 app.use('/api/tenant', tenantRouter)
 app.use('/api/service', serviceRouter)
+app.use('/api/resource', resourceRouter)
 
 app.use(notFoundHandler)
 
