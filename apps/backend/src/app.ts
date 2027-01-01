@@ -8,6 +8,8 @@ import tenantRouter from "./modules/tenant/tenant.routes.js"
 import serviceRouter from "./modules/service/service.routes.js"
 import resourceRouter from './modules/resource/resource.routes.js'
 import timeRouter from './modules/schedule/schedule.routes.js'
+import availabilityRouter from './modules/availability/availability.routes.js'
+import serviceResourceRouter from './modules/service-resource/service-resource.routes.js'
 
 const app = express();
 
@@ -31,6 +33,8 @@ app.use('/api/tenant', tenantRouter)
 app.use('/api/service', serviceRouter)
 app.use('/api/resource', resourceRouter)
 app.use('/api/tenant/', timeRouter)
+app.use('/api/availability', availabilityRouter)
+app.use('/api/', serviceResourceRouter)
 
 app.use(notFoundHandler)
 

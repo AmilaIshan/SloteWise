@@ -142,6 +142,7 @@ model Booking {
   startsAt       DateTime      @db.Timestamptz(3)
   endsAt         DateTime      @db.Timestamptz(3)
   status         BookingStatus @default(PENDING)
+  bufferMin      Int
   expiresAt      DateTime?     @db.Timestamptz(3)
   idempotencyKey String
   createdAt      DateTime      @default(now()) @db.Timestamptz(3)
